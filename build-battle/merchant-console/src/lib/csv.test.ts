@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { Payment } from "@/data/types"
-import { EXPORT_COLUMNS, exportFilename, toCsv } from "./csv"
+import {
+  DEFAULT_EXPORT_COLUMNS,
+  EXPORT_COLUMNS,
+  exportFilename,
+  exportLabel,
+  parseExportColumns,
+  parseExportScope,
+  toCsv,
+} from "./csv"
 
 /**
  * The export is the file ops hands to a merchant, so a broken cell is a
@@ -81,5 +89,96 @@ describe("exportFilename", () => {
     expect(exportFilename(new Date("2026-03-14T23:00:00.000Z"))).toBe(
       "payments-2026-03-14.csv",
     )
+  })
+
+  it("puts the scope label between the prefix and the date", () => {
+    const day = new Date("2026-08-13T12:00:00.000Z")
+    expect(exportFilename(day, "disputed")).toBe("payments-disputed-2026-08-13.csv")
+    expect(exportFilename(day, "all")).toBe("payments-all-2026-08-13.csv")
+    expect(exportFilename(day, "filtered")).toBe("payments-filtered-2026-08-13.csv")
+  })
+})
+
+describe("DEFAULT_EXPORT_COLUMNS", () => {
+  it("leaves out the card last four and keeps everything else in order", () => {
+    expect(DEFAULT_EXPORT_COLUMNS).not.toContain("last4")
+    expect(DEFAULT_EXPORT_COLUMNS).toEqual(
+      EXPORT_COLUMNS.filter((column) => column !== "last4"),
+    )
+  })
+
+  it("serializes without a last4 header or cell", () => {
+    const csv = toCsv([payment], DEFAULT_EXPORT_COLUMNS)
+    expect(csv.split("\n")[0]).not.toContain("last4")
+    expect(csv).not.toContain("4242")
+  })
+})
+
+describe("parseExportColumns", () => {
+  it("falls back to the safe default when no columns are sent", () => {
+    expect(parseExportColumns(null)).toEqual({
+      ok: true,
+      value: [...DEFAULT_EXPORT_COLUMNS],
+    })
+  })
+
+  it("accepts known columns in the order given, ignoring spaces and duplicates", () => {
+    expect(parseExportColumns("amount, id,amount")).toEqual({
+      ok: true,
+      value: ["amount", "id"],
+    })
+  })
+
+  it("lets ops opt in to the card last four explicitly", () => {
+    expect(parseExportColumns("id,last4")).toEqual({
+      ok: true,
+      value: ["id", "last4"],
+    })
+  })
+
+  it("rejects an empty selection rather than producing an empty file", () => {
+    expect(parseExportColumns("").ok).toBe(false)
+    expect(parseExportColumns(" , ").ok).toBe(false)
+  })
+
+  it("rejects any column that is not on the allowlist", () => {
+    expect(parseExportColumns("id,pan").ok).toBe(false)
+    expect(parseExportColumns("id,merchantId").ok).toBe(false)
+    expect(parseExportColumns("ID").ok).toBe(false)
+  })
+})
+
+describe("parseExportScope", () => {
+  it("defaults to the current filter", () => {
+    expect(parseExportScope(null)).toEqual({ ok: true, value: "filter" })
+  })
+
+  it("accepts the two known scopes and nothing else", () => {
+    expect(parseExportScope("all")).toEqual({ ok: true, value: "all" })
+    expect(parseExportScope("filter")).toEqual({ ok: true, value: "filter" })
+    expect(parseExportScope("everything").ok).toBe(false)
+  })
+})
+
+describe("exportLabel", () => {
+  it("is 'all' for the all-payments scope, whatever the filter says", () => {
+    expect(exportLabel("all", { status: "disputed", search: "rush" })).toBe("all")
+  })
+
+  it("is 'all' when the current filter narrows nothing", () => {
+    expect(exportLabel("filter", { status: "all" })).toBe("all")
+    expect(exportLabel("filter", {})).toBe("all")
+  })
+
+  it("is the status when status is the only filter", () => {
+    expect(exportLabel("filter", { status: "disputed" })).toBe("disputed")
+  })
+
+  it("is 'filtered' for merchant, search, or date filters, and never echoes them", () => {
+    expect(exportLabel("filter", { status: "disputed", merchantId: "mch_01" })).toBe(
+      "filtered",
+    )
+    expect(exportLabel("filter", { search: "../../etc" })).toBe("filtered")
+    expect(exportLabel("filter", { from: "2026-01-01" })).toBe("filtered")
   })
 })
