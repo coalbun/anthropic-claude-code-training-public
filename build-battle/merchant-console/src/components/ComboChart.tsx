@@ -930,7 +930,9 @@ const ComboChart = React.forwardRef<HTMLDivElement, ComboChartProps>(
               position={{
                 y: 0,
               }}
-              content={({ active, payload, label }) => {
+              content={({ active, payload, label: rawLabel }) => {
+                // Recharts 3 types the label as string | number | undefined.
+                const label = rawLabel == null ? "" : String(rawLabel)
                 const cleanPayload: TooltipProps["payload"] = payload
                   ? payload.map((item: any) => ({
                       category: item.dataKey,
