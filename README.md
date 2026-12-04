@@ -21,7 +21,7 @@ Every merchant, cardholder, and amount in this repository is generated. Northwin
 - [ ] **Claude Code** installed and authenticated
 - [ ] **GitHub account**, for submitting your pull request
 - [ ] **Git** installed
-- [ ] **Node.js 22.12 or newer**
+- [ ] **Node.js 22.13 or newer** (22, 24 or 26)
 - [ ] A code editor — optional
 
 ## Quick Start

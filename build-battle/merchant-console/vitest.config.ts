@@ -1,5 +1,4 @@
 import { defineConfig } from "vitest/config"
-import tsconfigPaths from "vite-tsconfig-paths"
 
 /**
  * Tests are plain Node — no jsdom. Everything under test here is money math,
@@ -8,7 +7,8 @@ import tsconfigPaths from "vite-tsconfig-paths"
  * before every push.
  */
 export default defineConfig({
-  plugins: [tsconfigPaths()],
+  // Vite 8 resolves the @/ path alias from tsconfig.json natively.
+  resolve: { tsconfigPaths: true },
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
