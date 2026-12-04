@@ -1,3 +1,6 @@
+// NOT USED. Tailwind CSS 4 reads its theme from src/app/globals.css (@theme).
+// This file is kept only until it is safe to delete; edits here have no effect.
+
 import type { Config } from "tailwindcss"
 
 export default {

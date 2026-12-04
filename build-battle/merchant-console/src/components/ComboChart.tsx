@@ -108,7 +108,7 @@ const LegendItem = ({
     <li
       className={cx(
         // base
-        "group inline-flex flex-nowrap items-center gap-1.5 whitespace-nowrap rounded px-2 py-1 transition",
+        "group inline-flex flex-nowrap items-center gap-1.5 whitespace-nowrap rounded-sm px-2 py-1 transition",
         hasOnValueChange
           ? "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
           : "cursor-default",
@@ -120,7 +120,7 @@ const LegendItem = ({
     >
       <span
         className={cx(
-          { "size-2 rounded-sm": chartType === "bar" },
+          { "size-2 rounded-xs": chartType === "bar" },
           {
             "h-[3px] w-3.5 shrink-0 rounded-full": chartType === "line",
           },
@@ -181,7 +181,7 @@ const ScrollButton = ({ icon, onClick, disabled }: ScrollButtonProps) => {
       type="button"
       className={cx(
         // base
-        "group inline-flex size-5 items-center truncate rounded transition",
+        "group inline-flex size-5 items-center truncate rounded-sm transition",
         disabled
           ? "cursor-not-allowed text-gray-400 dark:text-gray-600"
           : "cursor-pointer text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-50",
@@ -327,7 +327,7 @@ const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
           "flex h-full",
           enableLegendSlider
             ? hasScroll?.right || hasScroll?.left
-              ? "snap-mandatory items-center overflow-auto pl-4 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              ? "snap-mandatory items-center overflow-auto pl-4 pr-12 scrollbar-none [&::-webkit-scrollbar]:hidden"
               : ""
             : "flex-wrap",
         )}
@@ -507,7 +507,7 @@ const ChartTooltip = ({
                     <span
                       aria-hidden="true"
                       className={cx(
-                        { "size-2 rounded-sm": chartType === "bar" },
+                        { "size-2 rounded-xs": chartType === "bar" },
                         {
                           "h-[3px] w-3.5 shrink-0 rounded-full":
                             chartType === "line",
@@ -813,6 +813,9 @@ const ComboChart = React.forwardRef<HTMLDivElement, ComboChartProps>(
             <XAxis
               hide={!showXAxis}
               tick={{
+                // Recharts 3 renders tick labels outside the axis group, so the
+                // axis className no longer reaches them. Style the labels directly.
+                className: "text-xs fill-gray-500 dark:fill-gray-500",
                 transform: "translate(0, 6)",
               }}
               fill=""
@@ -863,6 +866,9 @@ const ComboChart = React.forwardRef<HTMLDivElement, ComboChartProps>(
                 "fill-gray-500 dark:fill-gray-500",
               )}
               tick={{
+                // Recharts 3 renders tick labels outside the axis group, so the
+                // axis className no longer reaches them. Style the labels directly.
+                className: "text-xs fill-gray-500 dark:fill-gray-500",
                 transform: "translate(-3, 0)",
               }}
               type="number"
@@ -900,6 +906,9 @@ const ComboChart = React.forwardRef<HTMLDivElement, ComboChartProps>(
                   "fill-gray-500 dark:fill-gray-500",
                 )}
                 tick={{
+                  // Recharts 3 renders tick labels outside the axis group, so the
+                  // axis className no longer reaches them. Style the labels directly.
+                  className: "text-xs fill-gray-500 dark:fill-gray-500",
                   transform: "translate(3, 0)",
                 }}
                 type="number"
@@ -983,6 +992,8 @@ const ComboChart = React.forwardRef<HTMLDivElement, ComboChartProps>(
             />
             {showLegend ? (
               <RechartsLegend
+                // Recharts 3 sorts legend items by name by default; keep series order.
+                itemSorter={null}
                 verticalAlign="top"
                 height={legendHeight}
                 content={({ payload }) =>
